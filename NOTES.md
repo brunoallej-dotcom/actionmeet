@@ -10,9 +10,20 @@ abaixo espelha a coluna Status de lá.
 - **Etapa atual:** 0002 — Pipeline de CI e varreduras de segurança
   ([spec 0002](docs/specs/0002-ci-pipeline.md), [ADR-0005](docs/adr/0005-ci-github-actions-security.md)).
   - **Branch:** `feat/ci-pipeline`.
-  - **Concluídas:** Onda 0 (spec, ADR, plano), Onda 1 (workflows) e Onda 2 (Dependabot e timeout do e2e).
-  - **Em andamento:** Onda 3 (verificação, PR e CI verde no GitHub).
-  - **Próximo passo:** CI verde no PR. O merge precisa de nova autorização do usuário.
+  - **Concluídas:** ondas 0 a 3. Commits: `e434649` (Onda 0), `917595c` (Onda 1),
+    `433c232` (Onda 2) e o fechamento da Onda 3.
+  - **Verificação:**
+    - gates locais sem cache 4/4 e `validate:agents` 50/50;
+    - AC1 e AC2 conferidos por grep;
+    - revisão OWASP/supply chain APROVADO;
+    - no [PR #2](https://github.com/brunoallej-dotcom/actionmeet/pull/2), os 6 checks
+      verdes: `quality` (pnpm 12.21.0, 98,76% de linhas), `audit`, `secrets` (gitleaks
+      com checksum OK, sem vazamento), `dependency-review` e CodeQL (sem alertas).
+  - **Incidente resolvido:** o primeiro `dependency-review` deu 403, porque o grafo de
+    dependências estava desligado. O usuário ligou o grafo, os alertas e as atualizações
+    de segurança do Dependabot, e o job passou ao rodar de novo.
+  - **Próximo passo:** merge do PR #2, que precisa de nova autorização do usuário.
+    Depois do merge, conferir o AC6 (o GitHub não acusa erro no `dependabot.yml`).
 - **Workers:** desde 2026-12-04 rodam com sandbox `workspace-write` e aprovação
   `on-request`, com a delegação ao gerente renovada.
 
@@ -47,7 +58,7 @@ abaixo espelha a coluna Status de lá.
 | 0    | Spec 0002, ADR-0005, plano, `NOTES.md` e `AGENTS.md` | Claude (gerente) | ✅     |
 | 1    | `.github/workflows/ci.yml` e `codeql.yml`            | **wk1**          | ✅     |
 | 2    | `.github/dependabot.yml` e `testTimeout` do e2e      | **wk3**          | ✅     |
-| 3    | Verificação, revisão OWASP, PR e CI verde no GitHub  | Claude (gerente) | ⬜     |
+| 3    | Verificação, revisão OWASP, PR e CI verde no GitHub  | Claude (gerente) | ✅     |
 
 ### Etapa 0001 — Fundação da API (concluída)
 
@@ -85,13 +96,14 @@ plano).
 
 ## Pendências
 
-- **CI (em andamento na etapa 0002):** SAST, SCA e varredura de segredos entram no
-  GitHub Actions. O `testTimeout` do e2e entra junto.
 - `Cache-Control: no-store` só sai no 200 de `/health`. As respostas de erro não trazem
   o cabeçalho, e a spec não o exige.
-- **Recomendações ao usuário (configuração do repositório):**
-  - criar um ruleset em `main` exigindo os checks do CI;
-  - ligar os alertas e as atualizações de segurança do Dependabot.
+- **Recomendação ao usuário (configuração do repositório):** criar um ruleset em `main`
+  exigindo os checks do CI. Sem ele, o CI informa mas não bloqueia o merge.
+- **Hospedagem (VPS × plataforma gerenciada):** decidir com spec e ADR na etapa que
+  criar o primeiro ambiente. Os critérios estão na conversa de 2026-12-04: manutenção do
+  servidor, deploy sem chave fixa no CI, LGPD, armazenamento de objetos para gravações e
+  transcrição.
 
 ## Fora do escopo desta etapa (não criar)
 

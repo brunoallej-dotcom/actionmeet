@@ -274,7 +274,7 @@ As ondas 0, 5 (exceto o validador) e 6 rodam na sessão do gerente, fora desse o
 | 0    | Spec 0002, ADR-0005, plano, `NOTES.md` e `AGENTS.md`                                   | Claude (gerente) | —          | —            | ✅     |
 | 1    | `.github/workflows/ci.yml` (quality, audit, secrets, dependency-review) e `codeql.yml` | **wk1**          | 0          | 2            | ✅     |
 | 2    | `.github/dependabot.yml` (só actions) e `testTimeout` do projeto e2e                   | **wk3**          | 0          | 1            | ✅     |
-| 3    | Verificação: gates locais, revisão OWASP, PR aberto e CI verde no GitHub               | Claude (gerente) | 1, 2       | —            | ⬜     |
+| 3    | Verificação: gates locais, revisão OWASP, PR aberto e CI verde no GitHub               | Claude (gerente) | 1, 2       | —            | ✅     |
 
 As ondas 1 e 2 são paralelas porque os caminhos são disjuntos (`.github/workflows/`
 contra `.github/dependabot.yml` e `apps/api/vitest.config.ts`) e nenhuma altera uma
