@@ -1,0 +1,7 @@
+packages:
+  - 'apps/*'
+minimumReleaseAge: 4320
+engineStrict: true
+allowBuilds:
+  '@swc/core': true
+  '@scarf/scarf': false

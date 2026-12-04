@@ -3,3 +3,9 @@
 node_modules
 venv
 settings.local.json
+dist
+coverage
+.turbo
+*.tsbuildinfo
+!.env.example
+.security-reports
