@@ -11,9 +11,20 @@ import { getLogLevels } from './platform/logging/log-levels.js';
 import { setupSwagger } from './platform/openapi/swagger.js';
 
 export async function createApp(rootModule: Type = AppModule): Promise<NestExpressApplication> {
-  const options: Pick<NestApplicationOptions, 'bodyParser' | 'bufferLogs'> = {
+  const options: Pick<
+    NestApplicationOptions,
+    'abortOnError' | 'bodyParser' | 'bufferLogs' | 'logger'
+  > = {
+    // Boot failures reject here and reach the fatal Bootstrap log in main.ts.
+    abortOnError: false,
     bodyParser: false,
     bufferLogs: true,
+    // The config is not validated yet, so only an explicit development value keeps
+    // human-readable output; boot failures are JSON everywhere else (spec 0001 §11).
+    logger: new ConsoleLogger({
+      json: process.env['NODE_ENV'] !== 'development',
+      logLevels: ['log', 'warn', 'error', 'fatal'],
+    }),
   };
   const app = await NestFactory.create<NestExpressApplication>(rootModule, options);
   const config = app.get<ConfigService<Env, true>>(ConfigService);

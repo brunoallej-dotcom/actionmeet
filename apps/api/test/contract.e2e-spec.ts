@@ -10,13 +10,34 @@ interface Schema {
   required: string[];
   properties: { status: { enum: string[] }; timestamp: { format: string } };
 }
+interface HeaderSchema {
+  type?: string;
+  pattern?: string;
+  minimum?: number;
+  const?: unknown;
+  enum?: unknown[];
+}
+interface Header {
+  $ref?: string;
+  schema?: HeaderSchema;
+}
+interface Response {
+  $ref?: string;
+  content?: Record<string, unknown>;
+  headers?: Record<string, Header>;
+}
 interface Operation {
   operationId: string;
-  responses: Record<string, unknown>;
+  security?: unknown[];
+  responses: Record<string, Response>;
 }
 interface Document {
   paths: Record<string, Record<string, Operation>>;
-  components: { schemas: { HealthResponse: Schema } };
+  components: {
+    schemas: { HealthResponse: Schema };
+    responses?: Record<string, Response>;
+    headers?: Record<string, Header>;
+  };
 }
 const methods = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace']);
 function operations(document: Document): Map<string, Operation> {
@@ -27,6 +48,20 @@ function operations(document: Document): Map<string, Operation> {
         .map(([method, operation]) => [`${method.toUpperCase()} ${path}`, operation] as const),
     ),
   );
+}
+function resolve(document: Document, response: Response): Response {
+  const name = response.$ref?.split('/').pop();
+  return name ? (document.components.responses?.[name] ?? {}) : response;
+}
+// @nestjs/swagger emits OpenAPI 3.0, where `enum: [value]` stands for 3.1 `const`.
+function headerSchema(document: Document, header: Header | undefined): HeaderSchema {
+  const name = header?.$ref?.split('/').pop();
+  const schema = (name ? document.components.headers?.[name] : header)?.schema ?? {};
+  const { const: constant, ...rest } = schema;
+  return constant === undefined ? rest : { ...rest, enum: [constant] };
+}
+function keys(record: Record<string, unknown> | undefined): string[] {
+  return Object.keys(record ?? {}).sort();
 }
 describe('OpenAPI contract', () => {
   let app: NestExpressApplication;
@@ -69,6 +104,29 @@ describe('OpenAPI contract', () => {
       expect(Object.keys(candidate?.responses ?? {}).sort()).toEqual(
         Object.keys(operation.responses).sort(),
       );
+    }
+  });
+  it('matches security requirements, response media types and response headers', () => {
+    const actual = operations(generated);
+    for (const [key, operation] of operations(contract)) {
+      const candidate = actual.get(key);
+      expect(candidate?.security, `${key} security`).toEqual(operation.security);
+      for (const [status, response] of Object.entries(operation.responses)) {
+        const expected = resolve(contract, response);
+        const generatedResponse = resolve(generated, candidate?.responses[status] ?? {});
+        expect(keys(generatedResponse.content), `${key} ${status} media types`).toEqual(
+          keys(expected.content),
+        );
+        expect(keys(generatedResponse.headers), `${key} ${status} headers`).toEqual(
+          keys(expected.headers),
+        );
+        for (const name of keys(expected.headers)) {
+          expect(
+            headerSchema(generated, generatedResponse.headers?.[name]),
+            `${key} ${status} ${name} schema`,
+          ).toEqual(headerSchema(contract, expected.headers?.[name]));
+        }
+      }
     }
   });
   it('matches the health response schema', () => {
