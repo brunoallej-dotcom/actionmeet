@@ -33,7 +33,8 @@ leitura: não edita arquivos.
 3. Procure o sentido inverso: rota no código que não existe no contrato.
 4. Confira se o teste de contrato (`apps/api/test/contract.e2e-spec.ts`) cobre as
    operações e rode-o com
-   `pnpm --filter @actionmeet/api test -- test/contract.e2e-spec.ts`.
+   `pnpm --filter @actionmeet/api test test/contract.e2e-spec.ts` (sem `--`: com ele o
+   filtro chega ao Vitest depois do separador e a suíte inteira roda).
 5. Mudança de contrato sem bump de `info.version` e sem nota de compatibilidade é um achado.
 
 ## Formato de saída

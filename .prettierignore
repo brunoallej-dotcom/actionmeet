@@ -3,3 +3,4 @@ pnpm-lock.yaml
 **/coverage
 .turbo
 venv
+.security-reports

@@ -375,16 +375,21 @@ do agent `owasp-reviewer`:
 - `ProblemDetailsFilter` é registrado como `APP_FILTER` e captura tudo.
 - `HttpException` preserva o status. `ThrottlerException` vira 429 com `Retry-After`.
 - Qualquer outra coisa, inclusive valores que não são `Error`, vira 500 genérico.
-  Stack e mensagem vão **só** para o log, com o `requestId`.
+  O log de um 5xx leva `requestId`, status, nome do erro e os frames da stack. A
+  mensagem do erro fica de fora de propósito, porque pode ecoar a entrada (o
+  `JSON.parse` do Node, por exemplo, cita um trecho do corpo). Um 4xx gera um `warn`
+  com `requestId` e status. Nada disso vai para o cliente.
 - Se os cabeçalhos já tiverem sido enviados, o filtro não tenta escrever a resposta.
 - Rota inexistente responde 404 problem+json, e método não suportado responde 404
   (comportamento do Nest), também em problem+json.
 
 ## 11. Observabilidade
 
-- Logs JSON estruturados, usando o `ConsoleLogger` nativo com saída JSON. **A
-  confirmar na Onda 3** nos tipos instalados do v12; se a opção não existir, a
-  alternativa é `nestjs-pino`, com um adendo na ADR-0004.
+- Logs JSON estruturados com o `ConsoleLogger` nativo (`json: true`, confirmado nos
+  tipos do v12 na Onda 3) em todo `NODE_ENV` exceto `development`, que mantém a saída
+  legível para humanos.
+- Falha no bootstrap (por exemplo, porta em uso) sai como log `fatal` com contexto
+  `Bootstrap` e exit code 1.
 - O nível vem de `LOG_LEVEL`.
 - `requestId` aparece em todo log de erro.
 - Sem PII e sem segredos nos logs. Cabeçalhos de requisição não são logados.

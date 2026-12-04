@@ -35,6 +35,10 @@ const docsHelmet = helmet({
   },
 });
 
+function isDocsPath(path: string): boolean {
+  return path === '/docs' || path.startsWith('/docs/') || path === '/docs-json';
+}
+
 export function configureHttpPlatform(
   app: NestExpressApplication,
   env: Pick<Env, 'NODE_ENV'>,
@@ -43,7 +47,7 @@ export function configureHttpPlatform(
   app.use(requestIdMiddleware);
   app.use((request: Request, response: Response, next: NextFunction) => {
     const securityHeaders =
-      env.NODE_ENV === 'development' && request.path.startsWith('/docs') ? docsHelmet : apiHelmet;
+      env.NODE_ENV === 'development' && isDocsPath(request.path) ? docsHelmet : apiHelmet;
     securityHeaders(request, response, (error?: unknown) => {
       const policy = response.getHeader('Content-Security-Policy');
       if (typeof policy === 'string') {

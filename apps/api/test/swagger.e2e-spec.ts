@@ -27,6 +27,11 @@ describe('Swagger availability', () => {
         .expect(200)
         .expect('Content-Type', /text\/html/);
       expect(ui.headers['content-security-policy']).toContain("'unsafe-inline'");
+      await request(app.getHttpServer())
+        .get('/docsx')
+        .expect(404)
+        .expect('Content-Type', /application\/problem\+json/)
+        .expect('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
     } finally {
       await app.close();
     }
