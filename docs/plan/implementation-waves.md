@@ -323,10 +323,10 @@ interface pública.
 | Onda | Entrega                                                                                          | Responsável                                               | Depende de | Paralela com | Status |
 | ---- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | ---------- | ------------ | ------ |
 | 0    | Spec 0003 e este plano, aprovados pelo usuário                                                   | Claude (gerente)                                          | —          | —            | ✅     |
-| 1    | Gates sem cache: install, format, lint, typecheck, testes com cobertura, build, check, validador | Claude (gerente)                                          | 0          | 2            | ⬜     |
-| 2    | Inspeção estática: estrutura, configurações, dependências, escopo, revisões só de leitura        | Claude + `owasp-reviewer` e `contract-guardian` (leitura) | 0          | 1            | ⬜     |
-| 3    | Verificação em runtime: Swagger, matriz de erros, boot, logs e cabeçalhos em produção            | Claude (gerente)                                          | 1          | —            | ⬜     |
-| 4    | Correções da Etapa 01 (só se houver reprovação) e nova rodada das verificações afetadas          | Claude, ou **wk3** para ajuste pequeno e isolado          | 1, 2, 3    | —            | ⬜     |
+| 1    | Gates sem cache: install, format, lint, typecheck, testes com cobertura, build, check, validador | Claude (gerente)                                          | 0          | 2            | ✅     |
+| 2    | Inspeção estática: estrutura, configurações, dependências, escopo, revisões só de leitura        | Claude + `owasp-reviewer` e `contract-guardian` (leitura) | 0          | 1            | ✅     |
+| 3    | Verificação em runtime: Swagger, matriz de erros, boot, logs e cabeçalhos em produção            | Claude (gerente)                                          | 1          | —            | ✅     |
+| 4    | Correções da Etapa 01 (só se houver reprovação) e nova rodada das verificações afetadas          | Claude, ou **wk3** para ajuste pequeno e isolado          | 1, 2, 3    | —            | ✅     |
 | 5    | `NOTES.md`, relatório final, commit, PR e CI verde                                               | Claude (gerente)                                          | 4          | —            | ⬜     |
 
 - **Paralelismo:** as ondas 1 e 2 podem rodar juntas porque a 2 só lê arquivos, e os
