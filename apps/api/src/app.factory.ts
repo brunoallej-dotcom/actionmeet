@@ -8,6 +8,7 @@ import { AppModule } from './app.module.js';
 import type { Env } from './platform/config/env.schema.js';
 import { configureHttpPlatform } from './platform/http/security.js';
 import { getLogLevels } from './platform/logging/log-levels.js';
+import { setupSwagger } from './platform/openapi/swagger.js';
 
 export async function createApp(rootModule: Type = AppModule): Promise<NestExpressApplication> {
   const options: Pick<NestApplicationOptions, 'bodyParser' | 'bufferLogs'> = {
@@ -25,6 +26,7 @@ export async function createApp(rootModule: Type = AppModule): Promise<NestExpre
     }),
   );
   configureHttpPlatform(app, { NODE_ENV: nodeEnv });
+  setupSwagger(app, nodeEnv);
 
   return app;
 }
