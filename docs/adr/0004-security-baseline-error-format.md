@@ -30,6 +30,7 @@
    Os cabeçalhos vêm do helmet, mais um middleware próprio para `Permissions-Policy`.
    A resposta nunca traz `X-Powered-By`. O CSP é relaxado **só** em `/docs*` e **só**
    em `development`.
+
 2. **Erros em RFC 9457** (`application/problem+json`, `type: about:blank`, `title`,
    `status`, `instance`, `requestId`). Um filtro global captura tudo. Stack, mensagens
    de biblioteca e entrada do usuário nunca chegam ao cliente. Em 5xx não há `detail`.

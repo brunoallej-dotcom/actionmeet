@@ -6,15 +6,15 @@
 
 **Status do plano:** aprovado em 2026-12-04.
 
-| Onda | Entrega | Responsável | Depende de | Paralela com | Status |
-| ---- | ------- | ----------- | ---------- | ------------ | ------ |
-| 0 | Contrato OpenAPI, ADRs, `AGENTS.md`/`CLAUDE.md`/`NOTES.md`/`README.md` | Claude (gerente) | — | 1 | ⬜ |
-| 1 | Monorepo + scaffold NestJS (TS estrito, lint, Prettier, Vitest, Turbo, todas as dependências) | **wk1** | — ¹ | 0, 5 | ⬜ |
-| 2 | Configuração: validação de env com Zod + `.env.example` | **wk2** | 1 | 5 | ⬜ |
-| 3 | Plataforma HTTP: erros RFC 9457, baseline OWASP (helmet, throttler, CORS off), request-id, logs JSON | **wk1** | 2 | 5 | ⬜ |
-| 4 | Slice `health` + Swagger só em dev + teste de contrato | **wk2** | 3 | 5 | ⬜ |
-| 5 | Tooling de agentes: `.claude/` (agents, skills, hooks, settings), `.mcp.json`, validador | Claude + **wk3** (validador) | 0 | 1, 2, 3, 4 | ⬜ |
-| 6 | Verificação final: gates, smoke em runtime, security scan, revisão, ajustes | Claude + **wk3** (ajustes pontuais) | 1–5 | — | ⬜ |
+| Onda | Entrega                                                                                              | Responsável                         | Depende de | Paralela com | Status |
+| ---- | ---------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------- | ------------ | ------ |
+| 0    | Contrato OpenAPI, ADRs, `AGENTS.md`/`CLAUDE.md`/`NOTES.md`/`README.md`                               | Claude (gerente)                    | —          | 1            | ⬜     |
+| 1    | Monorepo + scaffold NestJS (TS estrito, lint, Prettier, Vitest, Turbo, todas as dependências)        | **wk1**                             | — ¹        | 0, 5         | ⬜     |
+| 2    | Configuração: validação de env com Zod + `.env.example`                                              | **wk2**                             | 1          | 5            | ⬜     |
+| 3    | Plataforma HTTP: erros RFC 9457, baseline OWASP (helmet, throttler, CORS off), request-id, logs JSON | **wk1**                             | 2          | 5            | ⬜     |
+| 4    | Slice `health` + Swagger só em dev + teste de contrato                                               | **wk2**                             | 3          | 5            | ⬜     |
+| 5    | Tooling de agentes: `.claude/` (agents, skills, hooks, settings), `.mcp.json`, validador             | Claude + **wk3** (validador)        | 0          | 1, 2, 3, 4   | ⬜     |
+| 6    | Verificação final: gates, smoke em runtime, security scan, revisão, ajustes                          | Claude + **wk3** (ajustes pontuais) | 1–5        | —            | ⬜     |
 
 ¹ Na versão inicial, a Onda 1 dependia da 0 por causa das convenções do `AGENTS.md`.
 Na aprovação, as convenções de que a Onda 1 precisa foram copiadas para a própria
@@ -104,8 +104,7 @@ no lockfile.
   `apps/api/src/platform/config/env.schema.spec.ts`, `apps/api/src/app.module.ts`
   (registra `ConfigModule`), `apps/api/src/main.ts` (lê `HOST`/`PORT` do config),
   `apps/api/.env.example`.
-- **Depende de / paralela com**: depende da 1 (dependências instaladas). Paralela só com a
-  5.
+- **Depende de / paralela com**: depende da 1 (dependências instaladas). Paralela só com a 5.
 - **Critérios de aceite**:
   - Testes unitários cobrem: defaults aplicados; cada variável inválida rejeitada; a
     mensagem de erro cita a chave e **não** contém o valor recebido; `NODE_ENV=test`
@@ -169,7 +168,7 @@ no lockfile.
     `HealthResponse`.
   - `pnpm test:cov` com linhas ≥ 80% em `src/**` (exceto `main.ts`).
   - Smoke em runtime: build rodando com `NODE_ENV=production` → `curl -si
-    127.0.0.1:3000/health` atende ao AC8 da spec e `/docs-json` devolve 404.
+127.0.0.1:3000/health` atende ao AC8 da spec e `/docs-json` devolve 404.
 - **Goal command**: `/goal "pnpm lint && pnpm typecheck && pnpm test:cov && pnpm build" exit 0 com cobertura de linhas ≥ 80%, contract.e2e-spec.ts passando, e "curl -s -o /dev/null -w '%{http_code}' 127.0.0.1:3000/health" = 200 com o build em NODE_ENV=production; stop after 5 tries`
 
 ## Onda 5 — Tooling de agentes (`.claude/`, `.mcp.json`)
@@ -249,14 +248,14 @@ no lockfile.
 
 ### Estimativa de delegação (orçamento: 8 h)
 
-| Onda | Worker | Estimativa |
-| ---- | ------ | ---------- |
-| 1 | wk1 | ~75 min |
-| 2 | wk2 | ~30 min |
-| 3 | wk1 | ~60 min |
-| 4 | wk2 | ~45 min |
-| 5 (validador) | wk3 | ~15 min |
-| 6 (ajustes) | wk3 | ~20 min |
-| **Total delegado** | | **~4 h 05 min** (sobra ~3 h 55 min para retrabalho) |
+| Onda               | Worker | Estimativa                                          |
+| ------------------ | ------ | --------------------------------------------------- |
+| 1                  | wk1    | ~75 min                                             |
+| 2                  | wk2    | ~30 min                                             |
+| 3                  | wk1    | ~60 min                                             |
+| 4                  | wk2    | ~45 min                                             |
+| 5 (validador)      | wk3    | ~15 min                                             |
+| 6 (ajustes)        | wk3    | ~20 min                                             |
+| **Total delegado** |        | **~4 h 05 min** (sobra ~3 h 55 min para retrabalho) |
 
 As ondas 0, 5 (exceto o validador) e 6 rodam na sessão do gerente, fora desse orçamento.

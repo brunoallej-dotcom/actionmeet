@@ -1,12 +1,12 @@
 # Spec 0001 — Fundação da API (ActionMeet AI)
 
-| Campo     | Valor                                                     |
-| --------- | --------------------------------------------------------- |
-| Status    | **Aprovada — 2026-12-04** (decisões em §18)               |
-| Data      | 2026-12-04                                                |
-| Autor     | Claude (gerente), com pesquisa de compatibilidade         |
-| Plano     | [`docs/plan/implementation-waves.md`](../plan/implementation-waves.md) |
-| Contrato  | `contracts/openapi.v1.yaml` (criado na Onda 0)            |
+| Campo    | Valor                                                                  |
+| -------- | ---------------------------------------------------------------------- |
+| Status   | **Aprovada — 2026-12-04** (decisões em §18)                            |
+| Data     | 2026-12-04                                                             |
+| Autor    | Claude (gerente), com pesquisa de compatibilidade                      |
+| Plano    | [`docs/plan/implementation-waves.md`](../plan/implementation-waves.md) |
+| Contrato | `contracts/openapi.v1.yaml` (criado na Onda 0)                         |
 
 ---
 
@@ -72,18 +72,18 @@ primeiro consumidor real. O que já é aplicável nesta etapa está em §9.2.
 
 ## 4. Estado inicial do repositório (inspeção de 2026-12-04)
 
-| Item                         | Esperado (pelo pedido) | Encontrado                                       |
-| ---------------------------- | ---------------------- | ------------------------------------------------ |
-| `CLAUDE.md`, `AGENTS.md`, `NOTES.md` | vazios         | **não existem** — serão criados                  |
-| `docs/`, `contracts/`        | vazios                 | **não existem** — serão criados                  |
-| `.claude/agents,hooks,skills`| vazias                 | vazias ✔                                         |
-| `.claude/settings*.json`     | `{}`                   | `{}` ✔                                           |
-| `.mcp.json`                  | `{"mcpServers": {}}`   | `{"mcpServers": {}}` ✔                           |
-| `.env.local`                 | —                      | existe, 0 bytes, ignorado pelo git (não tocar)   |
-| `venv/`                      | —                      | venv Python 3.14, ignorado pelo git (não tocar)  |
-| `.gitignore`                 | —                      | `.env`, `.env.local*`, `node_modules`, `venv`, `settings.local.json` |
-| Git                          | —                      | `main`, 1 commit (`dc12575`), remoto `origin` no GitHub |
-| Toolchain                    | —                      | Node 24.22.3 (nvm), pnpm 12.21.0, git 2.53; sem turbo global |
+| Item                                 | Esperado (pelo pedido) | Encontrado                                                           |
+| ------------------------------------ | ---------------------- | -------------------------------------------------------------------- |
+| `CLAUDE.md`, `AGENTS.md`, `NOTES.md` | vazios                 | **não existem** — serão criados                                      |
+| `docs/`, `contracts/`                | vazios                 | **não existem** — serão criados                                      |
+| `.claude/agents,hooks,skills`        | vazias                 | vazias ✔                                                             |
+| `.claude/settings*.json`             | `{}`                   | `{}` ✔                                                               |
+| `.mcp.json`                          | `{"mcpServers": {}}`   | `{"mcpServers": {}}` ✔                                               |
+| `.env.local`                         | —                      | existe, 0 bytes, ignorado pelo git (não tocar)                       |
+| `venv/`                              | —                      | venv Python 3.14, ignorado pelo git (não tocar)                      |
+| `.gitignore`                         | —                      | `.env`, `.env.local*`, `node_modules`, `venv`, `settings.local.json` |
+| Git                                  | —                      | `main`, 1 commit (`dc12575`), remoto `origin` no GitHub              |
+| Toolchain                            | —                      | Node 24.22.3 (nvm), pnpm 12.21.0, git 2.53; sem turbo global         |
 
 ## 5. Decisões técnicas
 
@@ -93,26 +93,26 @@ Fontes: metadados do registry npm (`engines`, `peerDependencies`, datas de
 publicação) e documentação oficial. Versões fixadas com exatidão no
 `package.json`; o lockfile é a fonte da verdade.
 
-| Pacote                                   | Versão alvo | Evidência / observação |
-| ---------------------------------------- | ----------- | ---------------------- |
-| Node.js                                  | 24.22.3 (`^24.15.0 \|\| >=26`) | O guia de migração do Nest 12 exige 24.15+ na linha 24 para CLI/schematics |
-| pnpm                                     | 12.21.0     | `packageManager: "pnpm@12.21.0"` |
-| turbo                                    | 2.11.13     | Suporte declarado a "pnpm 8+"; **pnpm 12 não é citado** → smoke test na Onda 1 |
-| typescript                               | **6.0.3**   | **Não 7.0.2.** `typescript-eslint@8.74.0` exige `<6.1.0`; `@nestjs/swagger@12.1.3` aceita `^5.5 \|\| ^6`; `@nestjs/cli@12.0.15` usa `~6.0.2`; o TS 7.0 não publica API programática (anúncio oficial) |
-| @nestjs/core, common, platform-express, testing | 12.6.3 | Pacotes ESM (`"type": "module"`); Express 5.3.0 como dependência |
-| @nestjs/cli                              | 12.0.15     | Builder `tsc` (padrão) |
-| @nestjs/config                           | 12.1.1      | Peer `@nestjs/common ^11 \|\| ^12`; `validate` customizado suportado |
-| @nestjs/swagger                          | 12.1.3      | `class-validator`/`class-transformer` são peers opcionais → não instalar |
-| @nestjs/throttler                        | 6.8.0       | Peer `^12.0.0` |
-| helmet                                   | 8.3.0       | Sem peer de Express; compatibilidade com Express 5 **não declarada** → coberta por testes e2e |
-| zod                                      | 4.6.7       | Validação do env |
-| reflect-metadata / rxjs                  | 0.2.2 / 7.8.2 | Dentro dos ranges de peer |
-| vitest / @vitest/coverage-v8             | 5.1.2       | Node `^22.12 \|\| ^24 \|\| >=26`; `vite` agora é peer → declarar `vite` 8.x explicitamente |
-| unplugin-swc / @swc/core                 | 2.0.0 / 1.16.22 | Emite decorator metadata nos testes; **suporte a Vitest 5 não declarado** → smoke test de DI na Onda 1 |
-| supertest / @types/supertest             | 7.3.2 / 7.2.1 | e2e em processo |
-| eslint / @eslint/js / typescript-eslint  | 10.16.0 / 10.0.1 / 8.74.0 | Flat config, `projectService`, `strictTypeChecked` + `stylisticTypeChecked` |
-| prettier                                 | 3.10.x      | A 3.10.2 foi publicada em 2026-12-03; usar a mais nova que satisfaça `minimumReleaseAge` |
-| yaml                                     | 2.9.1       | Só para o teste de contrato ler `openapi.v1.yaml` |
+| Pacote                                          | Versão alvo                    | Evidência / observação                                                                                                                                                                                |
+| ----------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js                                         | 24.22.3 (`^24.15.0 \|\| >=26`) | O guia de migração do Nest 12 exige 24.15+ na linha 24 para CLI/schematics                                                                                                                            |
+| pnpm                                            | 12.21.0                        | `packageManager: "pnpm@12.21.0"`                                                                                                                                                                      |
+| turbo                                           | 2.11.13                        | Suporte declarado a "pnpm 8+"; **pnpm 12 não é citado** → smoke test na Onda 1                                                                                                                        |
+| typescript                                      | **6.0.3**                      | **Não 7.0.2.** `typescript-eslint@8.74.0` exige `<6.1.0`; `@nestjs/swagger@12.1.3` aceita `^5.5 \|\| ^6`; `@nestjs/cli@12.0.15` usa `~6.0.2`; o TS 7.0 não publica API programática (anúncio oficial) |
+| @nestjs/core, common, platform-express, testing | 12.6.3                         | Pacotes ESM (`"type": "module"`); Express 5.3.0 como dependência                                                                                                                                      |
+| @nestjs/cli                                     | 12.0.15                        | Builder `tsc` (padrão)                                                                                                                                                                                |
+| @nestjs/config                                  | 12.1.1                         | Peer `@nestjs/common ^11 \|\| ^12`; `validate` customizado suportado                                                                                                                                  |
+| @nestjs/swagger                                 | 12.1.3                         | `class-validator`/`class-transformer` são peers opcionais → não instalar                                                                                                                              |
+| @nestjs/throttler                               | 6.8.0                          | Peer `^12.0.0`                                                                                                                                                                                        |
+| helmet                                          | 8.3.0                          | Sem peer de Express; compatibilidade com Express 5 **não declarada** → coberta por testes e2e                                                                                                         |
+| zod                                             | 4.6.7                          | Validação do env                                                                                                                                                                                      |
+| reflect-metadata / rxjs                         | 0.2.2 / 7.8.2                  | Dentro dos ranges de peer                                                                                                                                                                             |
+| vitest / @vitest/coverage-v8                    | 5.1.2                          | Node `^22.12 \|\| ^24 \|\| >=26`; `vite` agora é peer → declarar `vite` 8.x explicitamente                                                                                                            |
+| unplugin-swc / @swc/core                        | 2.0.0 / 1.16.22                | Emite decorator metadata nos testes; **suporte a Vitest 5 não declarado** → smoke test de DI na Onda 1                                                                                                |
+| supertest / @types/supertest                    | 7.3.2 / 7.2.1                  | e2e em processo                                                                                                                                                                                       |
+| eslint / @eslint/js / typescript-eslint         | 10.16.0 / 10.0.1 / 8.74.0      | Flat config, `projectService`, `strictTypeChecked` + `stylisticTypeChecked`                                                                                                                           |
+| prettier                                        | 3.10.x                         | A 3.10.2 foi publicada em 2026-12-03; usar a mais nova que satisfaça `minimumReleaseAge`                                                                                                              |
+| yaml                                            | 2.9.1                          | Só para o teste de contrato ler `openapi.v1.yaml`                                                                                                                                                     |
 
 **Não usados, de propósito:** `eslint-config-prettier`, porque o `typescript-eslint` v8
 não tem regras de formatação, e menos dependências reduzem a superfície de supply
@@ -253,15 +253,15 @@ Todas as respostas de erro, inclusive 404 de rota inexistente, usam
   (deny by default).
 - Cabeçalhos de segurança em **todas** as respostas, inclusive erros (baseline AISAC):
 
-  | Cabeçalho | Valor |
-  | --------- | ----- |
-  | `Content-Security-Policy` | `default-src 'none'; frame-ancestors 'none'` (API JSON não carrega recursos) |
-  | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` |
-  | `X-Content-Type-Options` | `nosniff` |
-  | `X-Frame-Options` | `DENY` |
-  | `Referrer-Policy` | `no-referrer` (mais estrito que o `strict-origin-when-cross-origin` do baseline) |
-  | `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` |
-  | `Cross-Origin-Resource-Policy` | `same-origin` |
+  | Cabeçalho                      | Valor                                                                            |
+  | ------------------------------ | -------------------------------------------------------------------------------- |
+  | `Content-Security-Policy`      | `default-src 'none'; frame-ancestors 'none'` (API JSON não carrega recursos)     |
+  | `Strict-Transport-Security`    | `max-age=63072000; includeSubDomains; preload`                                   |
+  | `X-Content-Type-Options`       | `nosniff`                                                                        |
+  | `X-Frame-Options`              | `DENY`                                                                           |
+  | `Referrer-Policy`              | `no-referrer` (mais estrito que o `strict-origin-when-cross-origin` do baseline) |
+  | `Permissions-Policy`           | `camera=(), microphone=(), geolocation=(), payment=(), usb=()`                   |
+  | `Cross-Origin-Resource-Policy` | `same-origin`                                                                    |
 
   O helmet não emite `Permissions-Policy`, que é definido por um middleware próprio
   em `platform/http/security.ts`.
@@ -280,14 +280,14 @@ Todas as respostas de erro, inclusive 404 de rota inexistente, usam
 O schema Zod em `platform/config/env.schema.ts` é aplicado via
 `ConfigModule.forRoot({ validate })` no boot.
 
-| Variável          | Tipo / regra                                        | Default      |
-| ----------------- | --------------------------------------------------- | ------------ |
-| `NODE_ENV`        | `development` \| `test` \| `production`             | `production` (default seguro) |
-| `HOST`            | string não vazia (IP ou hostname)                   | `127.0.0.1` (não expõe na rede por padrão) |
-| `PORT`            | inteiro 1–65535                                     | `3000`       |
-| `LOG_LEVEL`       | `fatal` \| `error` \| `warn` \| `log` \| `debug` \| `verbose` | `log` |
-| `THROTTLE_TTL_MS` | inteiro ≥ 1000                                      | `60000`      |
-| `THROTTLE_LIMIT`  | inteiro ≥ 1                                         | `100`        |
+| Variável          | Tipo / regra                                                  | Default                                    |
+| ----------------- | ------------------------------------------------------------- | ------------------------------------------ |
+| `NODE_ENV`        | `development` \| `test` \| `production`                       | `production` (default seguro)              |
+| `HOST`            | string não vazia (IP ou hostname)                             | `127.0.0.1` (não expõe na rede por padrão) |
+| `PORT`            | inteiro 1–65535                                               | `3000`                                     |
+| `LOG_LEVEL`       | `fatal` \| `error` \| `warn` \| `log` \| `debug` \| `verbose` | `log`                                      |
+| `THROTTLE_TTL_MS` | inteiro ≥ 1000                                                | `60000`                                    |
+| `THROTTLE_LIMIT`  | inteiro ≥ 1                                                   | `100`                                      |
 
 Regras:
 
@@ -307,29 +307,29 @@ Regras:
 A superfície desta etapa é uma porta HTTP com `GET /health`, mais `/docs` em
 desenvolvimento.
 
-| Ameaça | Vetor nesta etapa | Mitigação |
-| ------ | ----------------- | --------- |
-| Spoofing | Não há identidade. `X-Request-Id` forjado para poluir logs | Validação de formato; valor inválido é descartado e substituído |
-| Tampering | Não há escrita | Não aplicável. Body limit de 100 kb como defesa |
-| Repudiation | — | Logs estruturados com `requestId` |
-| Information disclosure | Stack trace em erro; Swagger em produção; `X-Powered-By`; versão no health | Filtro global sem internals; Swagger só em dev; helmet; health mínimo |
-| Denial of service | Flood em `/health` | Rate limit por IP (throttler); body limit. Proteção L3/L4/L7 de borda fica com a Cloudflare na etapa de deploy (§9.3) |
-| Elevation of privilege | Não há privilégios | Não aplicável |
+| Ameaça                 | Vetor nesta etapa                                                          | Mitigação                                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Spoofing               | Não há identidade. `X-Request-Id` forjado para poluir logs                 | Validação de formato; valor inválido é descartado e substituído                                                       |
+| Tampering              | Não há escrita                                                             | Não aplicável. Body limit de 100 kb como defesa                                                                       |
+| Repudiation            | —                                                                          | Logs estruturados com `requestId`                                                                                     |
+| Information disclosure | Stack trace em erro; Swagger em produção; `X-Powered-By`; versão no health | Filtro global sem internals; Swagger só em dev; helmet; health mínimo                                                 |
+| Denial of service      | Flood em `/health`                                                         | Rate limit por IP (throttler); body limit. Proteção L3/L4/L7 de borda fica com a Cloudflare na etapa de deploy (§9.3) |
+| Elevation of privilege | Não há privilégios                                                         | Não aplicável                                                                                                         |
 
 ### 9.2 OWASP Top 10:2025 — o que se aplica agora
 
-| Categoria | Nesta etapa | Adiado para |
-| --------- | ----------- | ----------- |
-| A01 Broken Access Control | CORS desabilitado; `/health` público declarado no contrato; Swagger fechado fora de dev | Guard global de auth (deny by default) na etapa de autenticação |
-| A02 Security Misconfiguration | Cabeçalhos de §7.3 (helmet + `Permissions-Policy`); sem `X-Powered-By`; env validado com defaults seguros (`production`, `127.0.0.1`) | — |
-| A03 Software Supply Chain Failures | Versões exatas; lockfile congelado; `packageManager` fixo; `minimumReleaseAge`; allowlist de build scripts (`allowBuilds`); `pnpm audit` no `check` | SAST/SCA no CI quando houver pipeline |
-| A04 Cryptographic Failures | Não há dado sensível. HSTS ativo | TLS na borda (deploy) |
-| A05 Injection | Não há entrada nem banco. Regra registrada (§9.4) | `ValidationPipe` com Zod no primeiro endpoint com input |
-| A06 Insecure Design | Spec-driven; STRIDE acima; ADRs | — |
-| A07 Authentication Failures | Não há autenticação | Etapa de autenticação (+ Turnstile no login/cadastro) |
-| A08 Software or Data Integrity Failures | Integridade do lockfile; sem `eval`/import dinâmico de input | — |
-| A09 Security Logging and Alerting Failures | Logs JSON estruturados, `requestId`, sem PII | Métricas/alertas no deploy |
-| A10 Mishandling of Exceptional Conditions | Filtro global; nada de stack para o cliente; fail-fast do env; shutdown hooks; rejeição não tratada derruba o processo (fail closed) | — |
+| Categoria                                  | Nesta etapa                                                                                                                                         | Adiado para                                                     |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| A01 Broken Access Control                  | CORS desabilitado; `/health` público declarado no contrato; Swagger fechado fora de dev                                                             | Guard global de auth (deny by default) na etapa de autenticação |
+| A02 Security Misconfiguration              | Cabeçalhos de §7.3 (helmet + `Permissions-Policy`); sem `X-Powered-By`; env validado com defaults seguros (`production`, `127.0.0.1`)               | —                                                               |
+| A03 Software Supply Chain Failures         | Versões exatas; lockfile congelado; `packageManager` fixo; `minimumReleaseAge`; allowlist de build scripts (`allowBuilds`); `pnpm audit` no `check` | SAST/SCA no CI quando houver pipeline                           |
+| A04 Cryptographic Failures                 | Não há dado sensível. HSTS ativo                                                                                                                    | TLS na borda (deploy)                                           |
+| A05 Injection                              | Não há entrada nem banco. Regra registrada (§9.4)                                                                                                   | `ValidationPipe` com Zod no primeiro endpoint com input         |
+| A06 Insecure Design                        | Spec-driven; STRIDE acima; ADRs                                                                                                                     | —                                                               |
+| A07 Authentication Failures                | Não há autenticação                                                                                                                                 | Etapa de autenticação (+ Turnstile no login/cadastro)           |
+| A08 Software or Data Integrity Failures    | Integridade do lockfile; sem `eval`/import dinâmico de input                                                                                        | —                                                               |
+| A09 Security Logging and Alerting Failures | Logs JSON estruturados, `requestId`, sem PII                                                                                                        | Métricas/alertas no deploy                                      |
+| A10 Mishandling of Exceptional Conditions  | Filtro global; nada de stack para o cliente; fail-fast do env; shutdown hooks; rejeição não tratada derruba o processo (fail closed)                | —                                                               |
 
 Os nomes das categorias seguem https://top10.owasp.org/2025.
 
@@ -415,18 +415,18 @@ do agent `owasp-reviewer`:
 
 ## 13. Scripts
 
-| Raiz (`package.json`) | O que faz |
-| --------------------- | --------- |
-| `pnpm dev`            | `turbo run dev` (API em watch) |
-| `pnpm build`          | `turbo run build` |
-| `pnpm lint`           | `turbo run lint` (`--max-warnings=0`) |
-| `pnpm typecheck`      | `turbo run typecheck` (`tsc --noEmit`) |
-| `pnpm test`           | `turbo run test` (unit + e2e + contrato) |
-| `pnpm test:cov`       | `turbo run test:cov` |
-| `pnpm format` / `format:check` | Prettier em todo o repo |
-| `pnpm check`          | `format:check` → `lint` → `typecheck` → `test` → `build` |
-| `pnpm audit:deps`     | `pnpm audit --prod --audit-level high` (precisa de rede; fora do `check` offline) |
-| `pnpm validate:agents`| `node scripts/validate-agent-config.mjs` |
+| Raiz (`package.json`)          | O que faz                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| `pnpm dev`                     | `turbo run dev` (API em watch)                                                    |
+| `pnpm build`                   | `turbo run build`                                                                 |
+| `pnpm lint`                    | `turbo run lint` (`--max-warnings=0`)                                             |
+| `pnpm typecheck`               | `turbo run typecheck` (`tsc --noEmit`)                                            |
+| `pnpm test`                    | `turbo run test` (unit + e2e + contrato)                                          |
+| `pnpm test:cov`                | `turbo run test:cov`                                                              |
+| `pnpm format` / `format:check` | Prettier em todo o repo                                                           |
+| `pnpm check`                   | `format:check` → `lint` → `typecheck` → `test` → `build`                          |
+| `pnpm audit:deps`              | `pnpm audit --prod --audit-level high` (precisa de rede; fora do `check` offline) |
+| `pnpm validate:agents`         | `node scripts/validate-agent-config.mjs`                                          |
 
 `apps/api` declara `dev` (`nest start --watch`), `build` (`nest build`), `start`
 (`node dist/main.js`), `lint`, `typecheck`, `test`, `test:watch` e `test:cov`.
@@ -471,61 +471,61 @@ as variáveis do §8 para o `dev`.
 
 ## 15. Edge cases
 
-| Caso | Comportamento esperado |
-| ---- | ---------------------- |
-| `PORT=abc`, `PORT=0`, `PORT=70000` | Boot falha, exit ≠ 0, mensagem cita `PORT` sem ecoar o valor |
-| `NODE_ENV=staging` | Boot falha (enum) |
-| Sem `.env` | Sobe com defaults: `production`, `127.0.0.1:3000`, sem Swagger |
-| Porta em uso | Erro logado e exit ≠ 0 |
-| `X-Request-Id` com `\r\n`, espaço ou > 64 caracteres | Ignorado; servidor gera UUID |
-| `POST /health` | 404 problem+json |
-| `HEAD /health` | 200 sem corpo |
-| Exceção lançada como string/objeto | 500 problem+json genérico |
-| Erro depois de cabeçalhos enviados | Filtro não escreve de novo; erro é logado |
-| Rate limit estourado | 429 + `Retry-After`, problem+json |
-| `/docs` em produção | 404 problem+json |
-| `SIGTERM` | Servidor fecha conexões e o processo termina com 0 |
-| Clone no Windows | `.gitattributes` (`eol=lf`) + Prettier `endOfLine: lf`; scripts sem sintaxe de shell |
+| Caso                                                 | Comportamento esperado                                                               |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `PORT=abc`, `PORT=0`, `PORT=70000`                   | Boot falha, exit ≠ 0, mensagem cita `PORT` sem ecoar o valor                         |
+| `NODE_ENV=staging`                                   | Boot falha (enum)                                                                    |
+| Sem `.env`                                           | Sobe com defaults: `production`, `127.0.0.1:3000`, sem Swagger                       |
+| Porta em uso                                         | Erro logado e exit ≠ 0                                                               |
+| `X-Request-Id` com `\r\n`, espaço ou > 64 caracteres | Ignorado; servidor gera UUID                                                         |
+| `POST /health`                                       | 404 problem+json                                                                     |
+| `HEAD /health`                                       | 200 sem corpo                                                                        |
+| Exceção lançada como string/objeto                   | 500 problem+json genérico                                                            |
+| Erro depois de cabeçalhos enviados                   | Filtro não escreve de novo; erro é logado                                            |
+| Rate limit estourado                                 | 429 + `Retry-After`, problem+json                                                    |
+| `/docs` em produção                                  | 404 problem+json                                                                     |
+| `SIGTERM`                                            | Servidor fecha conexões e o processo termina com 0                                   |
+| Clone no Windows                                     | `.gitattributes` (`eol=lf`) + Prettier `endOfLine: lf`; scripts sem sintaxe de shell |
 
 ## 16. Critérios de aceite (verificáveis)
 
-| # | Critério | Como verificar |
-| - | -------- | -------------- |
-| AC1 | Instalação reproduzível | `pnpm install --frozen-lockfile` exit 0 em Node 24.22.3 |
-| AC2 | Build | `pnpm build` exit 0 e `apps/api/dist/main.js` existe |
-| AC3 | Lint sem avisos | `pnpm lint` exit 0 (`--max-warnings=0`) |
-| AC4 | Tipos estritos | `pnpm typecheck` exit 0 com as flags de §5.3 no `tsconfig.base.json` |
-| AC5 | Testes | `pnpm test` exit 0; `pnpm test:cov` com linhas ≥ 80% |
-| AC6 | Formatação | `pnpm format:check` exit 0 |
-| AC7 | Gate único | `pnpm check` exit 0 |
-| AC8 | Health em produção | Com o build rodando e `NODE_ENV=production`, `curl -si 127.0.0.1:3000/health` devolve 200, corpo conforme contrato, `Cache-Control: no-store`, `X-Request-Id`, os 7 cabeçalhos de §7.3 com os valores da tabela, e nenhum `X-Powered-By` |
-| AC9 | Swagger só em dev | `/docs-json` devolve 200 e contém `/health` em development; 404 em production |
-| AC10 | Env fail-fast | `PORT=abc node dist/main.js` sai com código ≠ 0 e a saída cita `PORT` |
-| AC11 | Erros padronizados | `curl -si .../nao-existe` devolve 404 `application/problem+json` com `requestId` e sem `stack` |
-| AC12 | Contrato | O teste de contrato passa (Swagger gerado ≡ `openapi.v1.yaml` em paths, métodos e status) |
-| AC13 | Supply chain | `pnpm audit:deps` sem vulnerabilidades high/critical (precisa de rede) |
-| AC14 | Tooling de agentes | `pnpm validate:agents` exit 0: JSONs válidos, hooks registrados apontando para arquivos existentes, smoke de cada hook |
-| AC15 | Escopo respeitado | Nenhum arquivo ou pasta de banco, auth, reuniões, filas, frontend ou cloud; `src/modules/` só tem `health` |
+| #    | Critério                | Como verificar                                                                                                                                                                                                                           |
+| ---- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC1  | Instalação reproduzível | `pnpm install --frozen-lockfile` exit 0 em Node 24.22.3                                                                                                                                                                                  |
+| AC2  | Build                   | `pnpm build` exit 0 e `apps/api/dist/main.js` existe                                                                                                                                                                                     |
+| AC3  | Lint sem avisos         | `pnpm lint` exit 0 (`--max-warnings=0`)                                                                                                                                                                                                  |
+| AC4  | Tipos estritos          | `pnpm typecheck` exit 0 com as flags de §5.3 no `tsconfig.base.json`                                                                                                                                                                     |
+| AC5  | Testes                  | `pnpm test` exit 0; `pnpm test:cov` com linhas ≥ 80%                                                                                                                                                                                     |
+| AC6  | Formatação              | `pnpm format:check` exit 0                                                                                                                                                                                                               |
+| AC7  | Gate único              | `pnpm check` exit 0                                                                                                                                                                                                                      |
+| AC8  | Health em produção      | Com o build rodando e `NODE_ENV=production`, `curl -si 127.0.0.1:3000/health` devolve 200, corpo conforme contrato, `Cache-Control: no-store`, `X-Request-Id`, os 7 cabeçalhos de §7.3 com os valores da tabela, e nenhum `X-Powered-By` |
+| AC9  | Swagger só em dev       | `/docs-json` devolve 200 e contém `/health` em development; 404 em production                                                                                                                                                            |
+| AC10 | Env fail-fast           | `PORT=abc node dist/main.js` sai com código ≠ 0 e a saída cita `PORT`                                                                                                                                                                    |
+| AC11 | Erros padronizados      | `curl -si .../nao-existe` devolve 404 `application/problem+json` com `requestId` e sem `stack`                                                                                                                                           |
+| AC12 | Contrato                | O teste de contrato passa (Swagger gerado ≡ `openapi.v1.yaml` em paths, métodos e status)                                                                                                                                                |
+| AC13 | Supply chain            | `pnpm audit:deps` sem vulnerabilidades high/critical (precisa de rede)                                                                                                                                                                   |
+| AC14 | Tooling de agentes      | `pnpm validate:agents` exit 0: JSONs válidos, hooks registrados apontando para arquivos existentes, smoke de cada hook                                                                                                                   |
+| AC15 | Escopo respeitado       | Nenhum arquivo ou pasta de banco, auth, reuniões, filas, frontend ou cloud; `src/modules/` só tem `health`                                                                                                                               |
 
 ## 17. Riscos e mitigações
 
-| Risco | Mitigação |
-| ----- | --------- |
+| Risco                                                            | Mitigação                                                                                                                  |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Turbo 2.11 não ler o lockfile do pnpm 12 (suporte não declarado) | Smoke test na Onda 1 (`turbo run build` com cache hit na 2ª execução); se falhar, a decisão volta ao usuário com evidência |
-| unplugin-swc 2 incompatível com Vitest 5 / Vite 8 | Smoke de DI na Onda 1; alternativa investigada só se falhar |
-| `ConsoleLogger` JSON ausente no v12 | Conferir nos tipos instalados (Onda 3); alternativa `nestjs-pino` |
-| helmet 8 × Express 5 sem declaração oficial | Testes e2e de cabeçalhos (Onda 3) |
-| ESM + `emitDecoratorMetadata` com import circular (TDZ) | Grafo de módulos acíclico; revisão |
-| Guardrail de segredos recusar a escrita de `.env.example` | O usuário cria o arquivo com o conteúdo fornecido; nada de contornar |
-| Três workers no **mesmo diretório** | Posse de caminhos por onda; só a Onda 5 roda em paralelo (caminhos disjuntos) |
-| `minimumReleaseAge` barrar uma versão muito recente | Usar o patch anterior; nunca desligar a regra |
+| unplugin-swc 2 incompatível com Vitest 5 / Vite 8                | Smoke de DI na Onda 1; alternativa investigada só se falhar                                                                |
+| `ConsoleLogger` JSON ausente no v12                              | Conferir nos tipos instalados (Onda 3); alternativa `nestjs-pino`                                                          |
+| helmet 8 × Express 5 sem declaração oficial                      | Testes e2e de cabeçalhos (Onda 3)                                                                                          |
+| ESM + `emitDecoratorMetadata` com import circular (TDZ)          | Grafo de módulos acíclico; revisão                                                                                         |
+| Guardrail de segredos recusar a escrita de `.env.example`        | O usuário cria o arquivo com o conteúdo fornecido; nada de contornar                                                       |
+| Três workers no **mesmo diretório**                              | Posse de caminhos por onda; só a Onda 5 roda em paralelo (caminhos disjuntos)                                              |
+| `minimumReleaseAge` barrar uma versão muito recente              | Usar o patch anterior; nunca desligar a regra                                                                              |
 
 ## 18. Decisões do usuário (2026-12-04)
 
-| # | Tema | Decisão | Base |
-| - | ---- | ------- | ---- |
-| 1 | Turnstile/Cloudflare e SQLi | Registrar agora (§9.3, §9.4, ADR-0004) e implementar na etapa em que surgir a superfície (banco / primeiro formulário público) | Método AISAC: ameaças modeladas no design, mitigação junto da superfície; restrição "não antecipe" |
-| 2 | `.mcp.json` | `{"mcpServers": {}}` | Método AISAC: só servers revisados/oficiais com versão pinada, least agency; nenhum é necessário nesta etapa |
-| 3 | `.env.example` | `apps/api/.env.example` | É onde a API lê o `.env` |
-| 4 | Git | Branch `feat/api-foundation`, um commit por onda, push da branch e PR pelo gerente. Merge fica com o usuário | Autonomia concedida pelo usuário |
-| 5 | `minimumReleaseAge` | 4320 min (3 dias) | Recomendado |
+| #   | Tema                        | Decisão                                                                                                                        | Base                                                                                                         |
+| --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| 1   | Turnstile/Cloudflare e SQLi | Registrar agora (§9.3, §9.4, ADR-0004) e implementar na etapa em que surgir a superfície (banco / primeiro formulário público) | Método AISAC: ameaças modeladas no design, mitigação junto da superfície; restrição "não antecipe"           |
+| 2   | `.mcp.json`                 | `{"mcpServers": {}}`                                                                                                           | Método AISAC: só servers revisados/oficiais com versão pinada, least agency; nenhum é necessário nesta etapa |
+| 3   | `.env.example`              | `apps/api/.env.example`                                                                                                        | É onde a API lê o `.env`                                                                                     |
+| 4   | Git                         | Branch `feat/api-foundation`, um commit por onda, push da branch e PR pelo gerente. Merge fica com o usuário                   | Autonomia concedida pelo usuário                                                                             |
+| 5   | `minimumReleaseAge`         | 4320 min (3 dias)                                                                                                              | Recomendado                                                                                                  |

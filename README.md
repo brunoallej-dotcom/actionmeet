@@ -24,16 +24,16 @@ pnpm dev                                  # API em http://127.0.0.1:3000
 
 ## Scripts
 
-| Comando | O que faz |
-| ------- | --------- |
-| `pnpm dev` | API em modo watch |
-| `pnpm build` | Build de produção (`apps/api/dist`) |
-| `pnpm lint` | ESLint com tipos, sem warnings |
-| `pnpm typecheck` | `tsc --noEmit` em modo estrito |
-| `pnpm test` / `pnpm test:cov` | Testes unitários, e2e e de contrato (Vitest) / com cobertura |
-| `pnpm format` / `pnpm format:check` | Prettier |
-| `pnpm check` | Gate completo: formatação, lint, tipos, testes e build |
-| `pnpm audit:deps` | Auditoria de dependências (high/critical) |
+| Comando                             | O que faz                                                    |
+| ----------------------------------- | ------------------------------------------------------------ |
+| `pnpm dev`                          | API em modo watch                                            |
+| `pnpm build`                        | Build de produção (`apps/api/dist`)                          |
+| `pnpm lint`                         | ESLint com tipos, sem warnings                               |
+| `pnpm typecheck`                    | `tsc --noEmit` em modo estrito                               |
+| `pnpm test` / `pnpm test:cov`       | Testes unitários, e2e e de contrato (Vitest) / com cobertura |
+| `pnpm format` / `pnpm format:check` | Prettier                                                     |
+| `pnpm check`                        | Gate completo: formatação, lint, tipos, testes e build       |
+| `pnpm audit:deps`                   | Auditoria de dependências (high/critical)                    |
 
 ## Documentação
 

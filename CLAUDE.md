@@ -20,19 +20,19 @@ Tudo em `AGENTS.md` vale aqui. Este arquivo só acrescenta o que é exclusivo do
 
 ## Agents do projeto (`.claude/agents/`)
 
-| Agent | Quando usar |
-| ----- | ----------- |
+| Agent               | Quando usar                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `contract-guardian` | Depois de mudar um controller, DTO ou `contracts/openapi.v1.yaml`: confere contrato × implementação × testes |
-| `owasp-reviewer` | Antes de fechar uma onda que toca `apps/api/src`: checklist OWASP Top 10:2025 para NestJS/Express |
+| `owasp-reviewer`    | Antes de fechar uma onda que toca `apps/api/src`: checklist OWASP Top 10:2025 para NestJS/Express            |
 
 Os agents genéricos do plugin AISAC (`code-reviewer`, `test-runner`, `threat-modeler`,
 `web-researcher`) continuam valendo.
 
 ## Skills do projeto (`.claude/skills/`)
 
-| Skill | Quando usar |
-| ----- | ----------- |
-| `gates` | Rodar e interpretar os gates na ordem certa (`pnpm check` e afins) |
+| Skill          | Quando usar                                                             |
+| -------------- | ----------------------------------------------------------------------- |
+| `gates`        | Rodar e interpretar os gates na ordem certa (`pnpm check` e afins)      |
 | `new-endpoint` | Criar ou alterar um endpoint HTTP com o fluxo contract-first deste repo |
 
 Para fechar uma onda, use também a skill `verify` do AISAC.
