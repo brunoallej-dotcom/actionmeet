@@ -310,3 +310,82 @@ interface pública.
   - no PR, os jobs `quality`, `audit`, `secrets`, `dependency-review` e `analyze` terminam
     com sucesso.
 - **Goal command:** `/goal gh pr checks do PR da etapa 0002 mostra todos os checks com sucesso, stop after 5 tries`
+
+---
+
+# Validação da Etapa 01 — Fundação do backend
+
+> Spec de origem: [`docs/specs/0003-stage-01-validation.md`](../specs/0003-stage-01-validation.md).
+> Branch: `chore/stage-01-validation`. A tabela do `NOTES.md` espelha a coluna Status.
+
+**Status do plano:** aprovado pelo usuário em 2026-12-04.
+
+| Onda | Entrega                                                                                          | Responsável                                               | Depende de | Paralela com | Status |
+| ---- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | ---------- | ------------ | ------ |
+| 0    | Spec 0003 e este plano, aprovados pelo usuário                                                   | Claude (gerente)                                          | —          | —            | ✅     |
+| 1    | Gates sem cache: install, format, lint, typecheck, testes com cobertura, build, check, validador | Claude (gerente)                                          | 0          | 2            | ✅     |
+| 2    | Inspeção estática: estrutura, configurações, dependências, escopo, revisões só de leitura        | Claude + `owasp-reviewer` e `contract-guardian` (leitura) | 0          | 1            | ✅     |
+| 3    | Verificação em runtime: Swagger, matriz de erros, boot, logs e cabeçalhos em produção            | Claude (gerente)                                          | 1          | —            | ✅     |
+| 4    | Correções da Etapa 01 (só se houver reprovação) e nova rodada das verificações afetadas          | Claude, ou **wk3** para ajuste pequeno e isolado          | 1, 2, 3    | —            | ✅     |
+| 5    | `NOTES.md`, relatório final, commit, PR e CI verde                                               | Claude (gerente)                                          | 4          | —            | ✅     |
+
+- **Paralelismo:** as ondas 1 e 2 podem rodar juntas porque a 2 só lê arquivos, e os
+  revisores não têm permissão de escrita.
+- **Por que a 3 depende da 1:** a verificação em produção usa o build gerado na Onda 1.
+- **Workers:** os workers não rodam a verificação. O sandbox deles não abre portas locais,
+  e os testes e2e e as instâncias de runtime precisam disso. Além disso, o `CLAUDE.md`
+  exige que o gerente confira tudo com execução real. O wk3 só entra se aparecer uma
+  correção pequena e isolada.
+
+## Onda 0 — Spec e plano
+
+- **Objetivo:** o usuário aprova o que vai ser verificado e como.
+- **Critério de aceite:** aprovação explícita do usuário.
+
+## Onda 1 — Gates sem cache
+
+- **Objetivo:** provar AC1–AC7 e AC14 da spec 0001 sem reaproveitar cache.
+- **Critérios de aceite:**
+  - `pnpm install --frozen-lockfile`, `pnpm format:check` e `pnpm check` dão exit 0;
+  - `pnpm turbo run lint typecheck test build --force` dá exit 0, com `0 cached`;
+  - `pnpm test:cov` mostra linhas ≥ 80%;
+  - `pnpm validate:agents` dá exit 0.
+- **Goal command:** `/goal turbo lint typecheck test build com --force saem 0 com 0 cached, test:cov mostra linhas >= 80%, check e validate:agents saem 0, stop after 2 tries`
+
+## Onda 2 — Inspeção estática
+
+- **Objetivo:** provar V1, V9 e a parte estática de V8.
+- **Critérios de aceite:**
+  - todo arquivo versionado pertence a uma spec aprovada;
+  - `src/modules/` só tem `health`;
+  - toda dependência tem uso comprovado;
+  - o schema de env tem só as seis variáveis de §8;
+  - o `owasp-reviewer` não deixa achado CRÍTICO ou ALTO aberto;
+  - o `contract-guardian` dá CONTRATO OK;
+  - `pnpm audit --audit-level high` dá exit 0.
+- **Goal command:** `/goal inventário sem arquivo fora de spec, nenhuma dependência sem uso, owasp-reviewer sem CRÍTICO/ALTO, contract-guardian OK e pnpm audit sai 0, stop after 2 tries`
+
+## Onda 3 — Runtime
+
+- **Objetivo:** provar V6, V7 (E1–E9), AC8, AC9, AC10 e AC11 num processo real.
+- **Critérios de aceite:**
+  - cada linha da matriz E1–E9 tem o status, o `Content-Type` e os campos esperados;
+  - em produção, `/docs` e `/docs-json` respondem 404;
+  - a configuração inválida sai com código diferente de 0 sem ecoar o valor;
+  - porta em uso sai com 1 e `SIGTERM` sai com 0.
+- **Goal command:** `/goal todas as sondas E1–E9, Swagger dev/prod e boot (PORT inválido, porta em uso, SIGTERM) batem com a spec 0003 §4, stop after 2 tries`
+
+## Onda 4 — Correções (condicional)
+
+- **Objetivo:** corrigir só defeitos da Etapa 01, conforme a política da spec 0003 §5.
+- **Critérios de aceite:** cada correção tem teste (quando é comportamento) e as
+  verificações afetadas voltam a passar. Sem reprovação, esta onda é marcada como "não
+  necessária".
+- **Goal command:** `/goal toda verificação reprovada nas ondas 1–3 passa após a correção, sem dependência nova e sem arquivo fora da Etapa 01, stop after 3 tries`
+
+## Onda 5 — Registro e PR
+
+- **Objetivo:** `NOTES.md` atualizado, relatório entregue e PR verde.
+- **Critérios de aceite:** "Status atual" do `NOTES.md` com os resultados; PR aberto com os
+  6 checks verdes. O merge espera autorização do usuário.
+- **Goal command:** `/goal gh pr checks do PR da validação mostra os 6 checks com sucesso, stop after 3 tries`
