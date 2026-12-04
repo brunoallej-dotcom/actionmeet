@@ -7,8 +7,19 @@ abaixo espelha a coluna Status de lá.
 ## Status atual
 
 - **Data:** 2026-12-04
-- **Etapa:** Fundação da API — [spec 0001](docs/specs/0001-api-foundation.md) (aprovada).
-- **Branch:** `feat/api-foundation`.
+- **Etapa atual:** 0002 — Pipeline de CI e varreduras de segurança
+  ([spec 0002](docs/specs/0002-ci-pipeline.md), [ADR-0005](docs/adr/0005-ci-github-actions-security.md)).
+  - **Branch:** `feat/ci-pipeline`.
+  - **Concluídas:** Onda 0 (spec, ADR, plano), Onda 1 (workflows) e Onda 2 (Dependabot e timeout do e2e).
+  - **Em andamento:** Onda 3 (verificação, PR e CI verde no GitHub).
+  - **Próximo passo:** CI verde no PR. O merge precisa de nova autorização do usuário.
+- **Workers:** desde 2026-12-04 rodam com sandbox `workspace-write` e aprovação
+  `on-request`, com a delegação ao gerente renovada.
+
+### Etapa 0001 — Fundação da API (concluída)
+
+- **Spec:** [0001](docs/specs/0001-api-foundation.md). **Branch:** `feat/api-foundation`,
+  já mergeada.
 - **Concluídas:** ondas 0 a 6. Commits:
   - Onda 0: `40335c1`
   - Onda 1: `38a62a7`
@@ -25,12 +36,20 @@ abaixo espelha a coluna Status de lá.
 - **Entrega:** [PR #1](https://github.com/brunoallej-dotcom/actionmeet/pull/1) mergeado
   em `main` pelo gerente, com autorização explícita do usuário. Foi um merge commit, para
   preservar um commit por onda.
-- **Próximo passo:**
-  1. Escrever a spec da próxima etapa.
-  2. Tratar as pendências abaixo.
 - **Bloqueios:** nenhum.
 
 ## Roadmap (espelho de `docs/plan/implementation-waves.md`)
+
+### Etapa 0002 — CI
+
+| Onda | Entrega                                              | Responsável      | Status |
+| ---- | ---------------------------------------------------- | ---------------- | ------ |
+| 0    | Spec 0002, ADR-0005, plano, `NOTES.md` e `AGENTS.md` | Claude (gerente) | ✅     |
+| 1    | `.github/workflows/ci.yml` e `codeql.yml`            | **wk1**          | ✅     |
+| 2    | `.github/dependabot.yml` e `testTimeout` do e2e      | **wk3**          | ✅     |
+| 3    | Verificação, revisão OWASP, PR e CI verde no GitHub  | Claude (gerente) | ⬜     |
+
+### Etapa 0001 — Fundação da API (concluída)
 
 | Onda | Entrega                                                                                              | Responsável                         | Depende de | Paralela com | Status |
 | ---- | ---------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------- | ------------ | ------ |
@@ -64,21 +83,15 @@ plano).
 - `ConsoleLogger` JSON no Nest 12: existe e está em uso (Onda 3).
 - helmet 8 × Express 5: cabeçalhos conferidos em e2e e em runtime (Onda 3).
 
-## Pendências para a próxima etapa
+## Pendências
 
-- **CI ausente:** gitleaks, semgrep, osv-scanner e trivy não estão na máquina. Nesta
-  etapa houve `pnpm audit` e uma varredura de segredos por padrões. O AISAC pede SAST,
-  SCA e secret scanning no CI desde o dia 1, então eles entram com o pipeline.
+- **CI (em andamento na etapa 0002):** SAST, SCA e varredura de segredos entram no
+  GitHub Actions. O `testTimeout` do e2e entra junto.
 - `Cache-Control: no-store` só sai no 200 de `/health`. As respostas de erro não trazem
   o cabeçalho, e a spec não o exige.
-- **Timeout de e2e sob carga:** com duas suítes rodando ao mesmo tempo na mesma
-  máquina, os testes do Swagger levaram de 5 a 9 s e estouraram o timeout padrão de 5 s.
-  Rodando sozinhos, passam. Avaliar um `testTimeout` próprio para o projeto e2e quando
-  houver CI.
-- **Workers em sandbox somente leitura:** cada escrita e cada gate viram pedido de
-  aprovação, e o que exige escrita fora do sandbox cai no terminal do usuário. A
-  recomendação AISAC (menor privilégio compatível com a tarefa) é abrir os workers com
-  `-s workspace-write -a on-request`. É uma ação do usuário.
+- **Recomendações ao usuário (configuração do repositório):**
+  - criar um ruleset em `main` exigindo os checks do CI;
+  - ligar os alertas e as atualizações de segurança do Dependabot.
 
 ## Fora do escopo desta etapa (não criar)
 
