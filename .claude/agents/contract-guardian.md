@@ -9,7 +9,6 @@ description: >
 model: sonnet
 tools: Read, Grep, Glob, Bash(pnpm --filter @actionmeet/api test *), Bash(git diff *), Bash(git log *)
 maxTurns: 20
-memory: project
 ---
 
 Você guarda o contrato API-first do ActionMeet AI. A fonte da verdade do HTTP é

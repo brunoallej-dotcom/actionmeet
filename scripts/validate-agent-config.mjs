@@ -155,7 +155,15 @@ for (const file of hookFiles) {
 const agentsDir = join(claudeDir, 'agents');
 for (const file of existsSync(agentsDir) ? readdirSync(agentsDir) : []) {
   if (!file.endsWith('.md')) continue;
-  checkFrontmatter(`agent ${file} frontmatter`, join(agentsDir, file), file.slice(0, -3));
+  const agentPath = join(agentsDir, file);
+  checkFrontmatter(`agent ${file} frontmatter`, agentPath, file.slice(0, -3));
+  // `memory` makes Claude Code add Read, Write and Edit to the agent, so it would turn a
+  // read-only agent (no Write/Edit in `tools`) into one that can edit files.
+  const fields = frontmatter(readFileSync(agentPath, 'utf8')) ?? {};
+  const readOnly = fields.tools !== undefined && !/\b(?:Write|Edit)\b/.test(fields.tools);
+  const label = `agent ${file} stays read-only (no memory without Write/Edit)`;
+  if (readOnly && fields.memory) fail(label, `memory "${fields.memory}" grants Write/Edit`);
+  else if (readOnly) pass(label);
 }
 
 // 5. Skills
@@ -224,6 +232,23 @@ expectHook(
 );
 expectHook(commands, 'pnpm test', tool('Bash', { command: 'pnpm test' }), 0);
 expectHook(commands, 'Edit pnpm-lock.yaml', tool('Edit', { file_path: 'pnpm-lock.yaml' }), 2);
+const lockfileCases = [
+  ['redirect into the lockfile', 'echo x > pnpm-lock.yaml', 2],
+  ['append into a lockfile path', 'cat a >> ./pnpm-lock.yaml', 2],
+  ['sed -i on the lockfile', 'sed -i s/a/b/ pnpm-lock.yaml', 2],
+  ['tee into the lockfile', 'echo x | tee pnpm-lock.yaml', 2],
+  ['arrow function naming the lockfile', `node -e "f.filter((x) => x !== 'pnpm-lock.yaml')"`, 0],
+  ['lockfile diff redirected elsewhere', 'git diff main -- pnpm-lock.yaml > lock.diff', 0],
+  ['redirect into a lockfile-like name', 'cat a > pnpm-lock.yaml.bak', 0],
+  ['redirect into the lockfile inside a subshell', '(echo x > pnpm-lock.yaml)', 2],
+  ['noclobber redirect into the lockfile', 'echo x >| pnpm-lock.yaml', 2],
+  ['sed with -i after another flag', 'sed -E -i s/a/b/ pnpm-lock.yaml', 2],
+  ['sed --in-place on the lockfile', 'sed --in-place s/a/b/ pnpm-lock.yaml', 2],
+  ['sed reading the lockfile', 'sed -n 1,5p pnpm-lock.yaml', 0],
+];
+for (const [description, command, expected] of lockfileCases) {
+  expectHook(commands, description, tool('Bash', { command }), expected);
+}
 
 const format = 'format-on-write.mjs';
 expectHook(format, 'missing file', tool('Write', { file_path: 'does-not-exist.ts' }), 0);

@@ -8,7 +8,6 @@ description: >
 model: sonnet
 tools: Read, Grep, Glob, Bash(git diff *), Bash(git log *), Bash(pnpm audit *)
 maxTurns: 25
-memory: project
 ---
 
 Você é um revisor de segurança de aplicações especializado em NestJS/Express. Você é só

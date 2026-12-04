@@ -24,10 +24,13 @@ function projectDir(payload) {
 }
 
 function segments(command) {
-  return command
-    .split(/&&|\|\||;|\||\n/)
-    .map((part) => part.trim().replace(/^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)+/, ''))
-    .filter((part) => part.length > 0);
+  return (
+    command
+      // `>|` (noclobber redirect) is not a pipe: keep it inside its segment.
+      .split(/&&|\|\||;|(?<!>)\||\n/)
+      .map((part) => part.trim().replace(/^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)+/, ''))
+      .filter((part) => part.length > 0)
+  );
 }
 
 function currentBranch(cwd) {
@@ -73,6 +76,18 @@ function isOnProtected(cwd) {
   return PROTECTED_BRANCHES.has(currentBranch(cwd));
 }
 
+// A shell redirection (>, >> or >|) whose target is the lockfile itself, optionally
+// quoted, with a path or closing a subshell/group. A `>` elsewhere (e.g. an arrow
+// function) or a redirect into another file does not count.
+const LOCKFILE_REDIRECT = />{1,2}\|?\s*['"]?(?:\S*\/)?pnpm-lock\.yaml(?=['"]?(?:[\s;&|)}]|$))/;
+// sed -i in any flag position (-i, -Ei, -E -i, --in-place), perl -pi, tee.
+const IN_PLACE_WRITER = /(?:\bsed\b[^|;&]*\s(?:-\w*i\b|--in-place)|\bperl\s+-\w*i|\btee\b)/;
+
+function editsLockfile(segment) {
+  if (!/pnpm-lock\.yaml/.test(segment)) return false;
+  return LOCKFILE_REDIRECT.test(segment) || IN_PLACE_WRITER.test(segment);
+}
+
 function checkSegment(segment, cwd) {
   if (/^(?:npx|yarn|yarnpkg)\b/.test(segment)) {
     block('this repository uses pnpm (use "pnpm add", "pnpm exec" or "pnpm dlx")');
@@ -82,7 +97,7 @@ function checkSegment(segment, cwd) {
       'this repository uses pnpm; only read-only npm subcommands (view, info, ls...) are allowed',
     );
   }
-  if (/pnpm-lock\.yaml/.test(segment) && /(?:\bsed\s+-i|\bperl\s+-\w*i|\btee\b|>)/.test(segment)) {
+  if (editsLockfile(segment)) {
     block('pnpm-lock.yaml is generated; change dependencies with pnpm instead of editing it');
   }
   checkGitPush(segment, cwd);
