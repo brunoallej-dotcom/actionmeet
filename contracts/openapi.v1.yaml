@@ -12,6 +12,10 @@ info:
     X-Frame-Options DENY, Referrer-Policy no-referrer, Permissions-Policy,
     Cross-Origin-Resource-Policy same-origin) and never `X-Powered-By`.
     CORS is disabled. Errors use RFC 9457 `application/problem+json`.
+
+    Every GET operation also answers HEAD (RFC 9110 §9.3.2) with the same status
+    codes and headers and no body. Request bodies sent with GET or HEAD are ignored:
+    they are never parsed, so they cannot change the response.
 servers:
   - url: http://127.0.0.1:3000
     description: Local development

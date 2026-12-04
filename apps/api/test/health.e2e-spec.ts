@@ -44,6 +44,38 @@ describe('health', () => {
     });
     expect(response.headers['x-request-id']).toMatch(/^[A-Za-z0-9_-]{1,64}$/);
   });
+  it('ignores malformed JSON in GET requests', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/health')
+      .set('Content-Type', 'application/json')
+      .send('{"malformed":')
+      .expect(200);
+    expect(Object.keys(response.body as object).sort()).toEqual(['status', 'timestamp']);
+    expect(response.body).toMatchObject({ status: 'ok' });
+    const timestamp = (response.body as { timestamp: string }).timestamp;
+    expect(new Date(timestamp).toISOString()).toBe(timestamp);
+  });
+  it('ignores oversized JSON in GET requests', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/health')
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ payload: 'a'.repeat(200 * 1024) }))
+      .expect(200);
+    expect(Object.keys(response.body as object).sort()).toEqual(['status', 'timestamp']);
+    expect(response.body).toMatchObject({ status: 'ok' });
+    const timestamp = (response.body as { timestamp: string }).timestamp;
+    expect(new Date(timestamp).toISOString()).toBe(timestamp);
+  });
+  it('ignores malformed JSON in HEAD requests', async () => {
+    const body = '{"malformed":';
+    // Superagent does not frame a HEAD request body automatically.
+    await request(app.getHttpServer())
+      .head('/health')
+      .set('Content-Type', 'application/json')
+      .set('Content-Length', String(Buffer.byteLength(body)))
+      .send(body)
+      .expect(200);
+  });
   it('supports HEAD without a body', async () => {
     const response = await request(app.getHttpServer()).head('/health').expect(200);
     expect(response.text).toBeUndefined();

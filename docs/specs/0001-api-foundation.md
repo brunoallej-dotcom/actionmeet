@@ -223,6 +223,10 @@ A fonte da verdade é `contracts/openapi.v1.yaml` (OpenAPI 3.1), escrito na Onda
 - **429** `application/problem+json` + `Retry-After` quando o rate limit estoura.
 - **500** `application/problem+json` (genérico).
 - `HEAD /health` responde 200 sem corpo (comportamento nativo do Express para rotas GET).
+  O contrato declara essa regra para todo GET.
+- Corpo enviado em GET ou HEAD é ignorado, sem passar pelos body parsers. Um GET com
+  JSON malformado ou acima de 100 kb recebe o mesmo 200, e o contrato continua completo
+  (200/429/500).
 
 ### 7.2 Formato de erro — RFC 9457
 

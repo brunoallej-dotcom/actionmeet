@@ -1,3 +1,6 @@
+import type { IncomingMessage } from 'node:http';
+import { MIMEType } from 'node:util';
+
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
@@ -35,6 +38,21 @@ const docsHelmet = helmet({
   },
 });
 
+const bodylessMethods = new Set(['GET', 'HEAD']);
+
+function parsesBodyOf(essence: string): (request: IncomingMessage) => boolean {
+  return (request) => {
+    if (bodylessMethods.has(request.method ?? '')) return false;
+    const contentType = request.headers['content-type'];
+    if (!contentType) return false;
+    try {
+      return new MIMEType(contentType).essence === essence;
+    } catch {
+      return false;
+    }
+  };
+}
+
 function isDocsPath(path: string): boolean {
   return path === '/docs' || path.startsWith('/docs/') || path === '/docs-json';
 }
@@ -63,6 +81,9 @@ export function configureHttpPlatform(
     );
     next();
   });
-  app.useBodyParser('json', { limit: '100kb' });
-  app.useBodyParser('urlencoded', { limit: '100kb' });
+  app.useBodyParser('json', { limit: '100kb', type: parsesBodyOf('application/json') });
+  app.useBodyParser('urlencoded', {
+    limit: '100kb',
+    type: parsesBodyOf('application/x-www-form-urlencoded'),
+  });
 }
