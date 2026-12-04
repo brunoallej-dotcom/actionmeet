@@ -9,22 +9,23 @@ abaixo espelha a coluna Status de lá.
 - **Data:** 2026-12-04
 - **Etapa:** Fundação da API — [spec 0001](docs/specs/0001-api-foundation.md) (aprovada).
 - **Branch:** `feat/api-foundation`.
-- **Em andamento:** Onda 0 (gerente, documentação e contrato) e Onda 1 (wk1, monorepo
-  e scaffold), em paralelo.
-- **Próximo passo:** Onda 5 (tooling `.claude/`) logo depois da Onda 0; Onda 2 (wk2)
-  depois da Onda 1.
-- **Bloqueios:** nenhum.
+- **Concluídas:** Onda 0 (docs e contrato, `40335c1`) e Onda 1 (monorepo e scaffold, `38a62a7`).
+  Gates verificados pelo gerente sem cache (lint, typecheck, test, build: 4/4).
+- **Em andamento:** Onda 2 (wk2, validação de env). Onda 5 concluída (`pnpm validate:agents`: 36/36).
+- **Próximo passo:** Onda 3 (wk1) depois da Onda 2.
+- **Bloqueios:** nenhum. Os pedidos de aprovação dos workers caem na reserva do usuário
+  (sandbox somente leitura), o que exige o usuário no terminal de cada worker.
 
 ## Roadmap (espelho de `docs/plan/implementation-waves.md`)
 
 | Onda | Entrega                                                                                              | Responsável                         | Depende de | Paralela com | Status |
 | ---- | ---------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------- | ------------ | ------ |
-| 0    | Contrato OpenAPI, ADRs, `AGENTS.md`/`CLAUDE.md`/`NOTES.md`/`README.md`                               | Claude (gerente)                    | —          | 1            | ⬜     |
-| 1    | Monorepo + scaffold NestJS (TS estrito, lint, Prettier, Vitest, Turbo, todas as dependências)        | **wk1**                             | — ¹        | 0, 5         | ⬜     |
+| 0    | Contrato OpenAPI, ADRs, `AGENTS.md`/`CLAUDE.md`/`NOTES.md`/`README.md`                               | Claude (gerente)                    | —          | 1            | ✅     |
+| 1    | Monorepo + scaffold NestJS (TS estrito, lint, Prettier, Vitest, Turbo, todas as dependências)        | **wk1**                             | — ¹        | 0, 5         | ✅     |
 | 2    | Configuração: validação de env com Zod + `.env.example`                                              | **wk2**                             | 1          | 5            | ⬜     |
 | 3    | Plataforma HTTP: erros RFC 9457, baseline OWASP (helmet, throttler, CORS off), request-id, logs JSON | **wk1**                             | 2          | 5            | ⬜     |
 | 4    | Slice `health` + Swagger só em dev + teste de contrato                                               | **wk2**                             | 3          | 5            | ⬜     |
-| 5    | Tooling de agentes: `.claude/` (agents, skills, hooks, settings), `.mcp.json`, validador             | Claude + **wk3** (validador)        | 0          | 1, 2, 3, 4   | ⬜     |
+| 5    | Tooling de agentes: `.claude/` (agents, skills, hooks, settings), `.mcp.json`, validador             | Claude + **wk3** (validador)        | 0          | 1, 2, 3, 4   | ✅     |
 | 6    | Verificação final: gates, smoke em runtime, security scan, revisão, ajustes                          | Claude + **wk3** (ajustes pontuais) | 1–5        | —            | ⬜     |
 
 ¹ As convenções de que a Onda 1 precisa foram para a própria mensagem da tarefa (ver o
