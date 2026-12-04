@@ -259,3 +259,54 @@ no lockfile.
 | **Total delegado** |        | **~4 h 05 min** (sobra ~3 h 55 min para retrabalho) |
 
 As ondas 0, 5 (exceto o validador) e 6 rodam na sessão do gerente, fora desse orçamento.
+
+---
+
+# Etapa 0002 — Pipeline de CI e varreduras de segurança
+
+> Spec de origem: [`docs/specs/0002-ci-pipeline.md`](../specs/0002-ci-pipeline.md).
+> Branch: `feat/ci-pipeline`. A tabela do `NOTES.md` espelha a coluna Status.
+
+**Status do plano:** aprovado em 2026-12-04, com decisões delegadas ao método AISAC.
+
+| Onda | Entrega                                                                                | Responsável      | Depende de | Paralela com | Status |
+| ---- | -------------------------------------------------------------------------------------- | ---------------- | ---------- | ------------ | ------ |
+| 0    | Spec 0002, ADR-0005, plano, `NOTES.md` e `AGENTS.md`                                   | Claude (gerente) | —          | —            | ✅     |
+| 1    | `.github/workflows/ci.yml` (quality, audit, secrets, dependency-review) e `codeql.yml` | **wk1**          | 0          | 2            | ✅     |
+| 2    | `.github/dependabot.yml` (só actions) e `testTimeout` do projeto e2e                   | **wk3**          | 0          | 1            | ✅     |
+| 3    | Verificação: gates locais, revisão OWASP, PR aberto e CI verde no GitHub               | Claude (gerente) | 1, 2       | —            | ✅     |
+
+As ondas 1 e 2 são paralelas porque os caminhos são disjuntos (`.github/workflows/`
+contra `.github/dependabot.yml` e `apps/api/vitest.config.ts`) e nenhuma altera uma
+interface pública.
+
+## Onda 1 — Workflows
+
+- **Objetivo:** todo PR para `main` e todo push em `main` rodam qualidade, SCA, segredos e
+  SAST.
+- **Escopo:** `.github/workflows/ci.yml` e `.github/workflows/codeql.yml`.
+- **Critérios de aceite:**
+  - os dois YAML fazem parse;
+  - todo `uses:` está fixado por SHA, com a tag em comentário;
+  - não há `pull_request_target` nem `secrets.`;
+  - Prettier passa e `pnpm check` dá exit 0.
+- **Goal command:** `/goal os dois workflows fazem parse, grep de uses: só mostra SHAs de 40 caracteres, grep de pull_request_target|secrets. não acha nada e pnpm check sai 0, stop after 3 tries`
+
+## Onda 2 — Dependabot e timeout do e2e
+
+- **Objetivo:** manter os SHAs das actions atualizados com cooldown de 3 dias, e deixar os
+  e2e estáveis sob carga.
+- **Escopo:** `.github/dependabot.yml` e `apps/api/vitest.config.ts` (projeto e2e).
+- **Critérios de aceite:** Prettier passa; `pnpm lint && pnpm typecheck && pnpm test` dão
+  exit 0 com 56 testes.
+- **Goal command:** `/goal prettier --check nos dois arquivos e pnpm test saem 0 com 56 testes, stop after 3 tries`
+
+## Onda 3 — Verificação e PR
+
+- **Objetivo:** provar os AC1–AC7 da spec 0002.
+- **Critérios de aceite:**
+  - `pnpm check` e `pnpm validate:agents` dão exit 0;
+  - revisão OWASP aprovada;
+  - no PR, os jobs `quality`, `audit`, `secrets`, `dependency-review` e `analyze` terminam
+    com sucesso.
+- **Goal command:** `/goal gh pr checks do PR da etapa 0002 mostra todos os checks com sucesso, stop after 5 tries`

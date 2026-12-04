@@ -7,8 +7,30 @@ abaixo espelha a coluna Status de lá.
 ## Status atual
 
 - **Data:** 2026-12-04
-- **Etapa:** Fundação da API — [spec 0001](docs/specs/0001-api-foundation.md) (aprovada).
-- **Branch:** `feat/api-foundation`.
+- **Etapa atual:** 0002 — Pipeline de CI e varreduras de segurança
+  ([spec 0002](docs/specs/0002-ci-pipeline.md), [ADR-0005](docs/adr/0005-ci-github-actions-security.md)).
+  - **Branch:** `feat/ci-pipeline`.
+  - **Concluídas:** ondas 0 a 3. Commits: `e434649` (Onda 0), `917595c` (Onda 1),
+    `433c232` (Onda 2) e o fechamento da Onda 3.
+  - **Verificação:**
+    - gates locais sem cache 4/4 e `validate:agents` 50/50;
+    - AC1 e AC2 conferidos por grep;
+    - revisão OWASP/supply chain APROVADO;
+    - no [PR #2](https://github.com/brunoallej-dotcom/actionmeet/pull/2), os 6 checks
+      verdes: `quality` (pnpm 12.21.0, 98,76% de linhas), `audit`, `secrets` (gitleaks
+      com checksum OK, sem vazamento), `dependency-review` e CodeQL (sem alertas).
+  - **Incidente resolvido:** o primeiro `dependency-review` deu 403, porque o grafo de
+    dependências estava desligado. O usuário ligou o grafo, os alertas e as atualizações
+    de segurança do Dependabot, e o job passou ao rodar de novo.
+  - **Próximo passo:** merge do PR #2, que precisa de nova autorização do usuário.
+    Depois do merge, conferir o AC6 (o GitHub não acusa erro no `dependabot.yml`).
+- **Workers:** desde 2026-12-04 rodam com sandbox `workspace-write` e aprovação
+  `on-request`, com a delegação ao gerente renovada.
+
+### Etapa 0001 — Fundação da API (concluída)
+
+- **Spec:** [0001](docs/specs/0001-api-foundation.md). **Branch:** `feat/api-foundation`,
+  já mergeada.
 - **Concluídas:** ondas 0 a 6. Commits:
   - Onda 0: `40335c1`
   - Onda 1: `38a62a7`
@@ -25,12 +47,20 @@ abaixo espelha a coluna Status de lá.
 - **Entrega:** [PR #1](https://github.com/brunoallej-dotcom/actionmeet/pull/1) mergeado
   em `main` pelo gerente, com autorização explícita do usuário. Foi um merge commit, para
   preservar um commit por onda.
-- **Próximo passo:**
-  1. Escrever a spec da próxima etapa.
-  2. Tratar as pendências abaixo.
 - **Bloqueios:** nenhum.
 
 ## Roadmap (espelho de `docs/plan/implementation-waves.md`)
+
+### Etapa 0002 — CI
+
+| Onda | Entrega                                              | Responsável      | Status |
+| ---- | ---------------------------------------------------- | ---------------- | ------ |
+| 0    | Spec 0002, ADR-0005, plano, `NOTES.md` e `AGENTS.md` | Claude (gerente) | ✅     |
+| 1    | `.github/workflows/ci.yml` e `codeql.yml`            | **wk1**          | ✅     |
+| 2    | `.github/dependabot.yml` e `testTimeout` do e2e      | **wk3**          | ✅     |
+| 3    | Verificação, revisão OWASP, PR e CI verde no GitHub  | Claude (gerente) | ✅     |
+
+### Etapa 0001 — Fundação da API (concluída)
 
 | Onda | Entrega                                                                                              | Responsável                         | Depende de | Paralela com | Status |
 | ---- | ---------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------- | ------------ | ------ |
@@ -64,21 +94,16 @@ plano).
 - `ConsoleLogger` JSON no Nest 12: existe e está em uso (Onda 3).
 - helmet 8 × Express 5: cabeçalhos conferidos em e2e e em runtime (Onda 3).
 
-## Pendências para a próxima etapa
+## Pendências
 
-- **CI ausente:** gitleaks, semgrep, osv-scanner e trivy não estão na máquina. Nesta
-  etapa houve `pnpm audit` e uma varredura de segredos por padrões. O AISAC pede SAST,
-  SCA e secret scanning no CI desde o dia 1, então eles entram com o pipeline.
 - `Cache-Control: no-store` só sai no 200 de `/health`. As respostas de erro não trazem
   o cabeçalho, e a spec não o exige.
-- **Timeout de e2e sob carga:** com duas suítes rodando ao mesmo tempo na mesma
-  máquina, os testes do Swagger levaram de 5 a 9 s e estouraram o timeout padrão de 5 s.
-  Rodando sozinhos, passam. Avaliar um `testTimeout` próprio para o projeto e2e quando
-  houver CI.
-- **Workers em sandbox somente leitura:** cada escrita e cada gate viram pedido de
-  aprovação, e o que exige escrita fora do sandbox cai no terminal do usuário. A
-  recomendação AISAC (menor privilégio compatível com a tarefa) é abrir os workers com
-  `-s workspace-write -a on-request`. É uma ação do usuário.
+- **Recomendação ao usuário (configuração do repositório):** criar um ruleset em `main`
+  exigindo os checks do CI. Sem ele, o CI informa mas não bloqueia o merge.
+- **Hospedagem (VPS × plataforma gerenciada):** decidir com spec e ADR na etapa que
+  criar o primeiro ambiente. Os critérios estão na conversa de 2026-12-04: manutenção do
+  servidor, deploy sem chave fixa no CI, LGPD, armazenamento de objetos para gravações e
+  transcrição.
 
 ## Fora do escopo desta etapa (não criar)
 
