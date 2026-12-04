@@ -1,0 +1,141 @@
+openapi: 3.1.0
+info:
+  title: ActionMeet AI API
+  version: 1.0.0
+  description: |
+    HTTP contract of the ActionMeet AI API (API-first: the code follows this file).
+    Spec: docs/specs/0001-api-foundation.md.
+    Any change to this contract requires a version bump and a compatibility note.
+
+    Every response, including errors, carries the security headers defined in
+    spec §7.3 (CSP `default-src 'none'; frame-ancestors 'none'`, HSTS, nosniff,
+    X-Frame-Options DENY, Referrer-Policy no-referrer, Permissions-Policy,
+    Cross-Origin-Resource-Policy same-origin) and never `X-Powered-By`.
+    CORS is disabled. Errors use RFC 9457 `application/problem+json`.
+servers:
+  - url: http://127.0.0.1:3000
+    description: Local development
+tags:
+  - name: health
+    description: Operational endpoints.
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags: [health]
+      summary: Liveness check
+      description: |
+        Public by explicit decision: there is no authentication in this stage and
+        orchestrators must reach this endpoint. It is still rate limited per IP.
+        The body intentionally carries no version, hostname, uptime or environment data.
+      security: []
+      responses:
+        '200':
+          description: The API process is up.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: ok
+                timestamp: '2026-12-04T14:00:00.000Z'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+components:
+  headers:
+    XRequestId:
+      description: |
+        Correlation id. An inbound `X-Request-Id` is echoed only when it matches
+        `^[A-Za-z0-9_-]{1,64}$`; otherwise the server generates a UUID v4.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{1,64}$'
+    CacheControlNoStore:
+      schema:
+        type: string
+        const: no-store
+    RetryAfter:
+      description: Seconds until the client may retry.
+      schema:
+        type: integer
+        minimum: 0
+  schemas:
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [status, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        timestamp:
+          type: string
+          format: date-time
+          description: Server time, ISO 8601 in UTC.
+    Problem:
+      description: RFC 9457 problem details.
+      type: object
+      required: [type, title, status, instance, requestId]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          const: about:blank
+        title:
+          type: string
+          description: Standard reason phrase of the HTTP status.
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+          description: |
+            Optional. Never contains stack traces, library messages, file paths,
+            SQL or echoed user input. Always omitted on 5xx.
+        instance:
+          type: string
+          description: Request path.
+        requestId:
+          type: string
+          description: Same value as the `X-Request-Id` response header (RFC 9457 §3.2 extension).
+  responses:
+    TooManyRequests:
+      description: Rate limit exceeded for this client IP.
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+        X-Request-Id:
+          $ref: '#/components/headers/XRequestId'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Too Many Requests
+            status: 429
+            instance: /health
+            requestId: 3b1f6c1e-2a4d-4f7e-9c51-0d7f5c2e8a10
+    InternalServerError:
+      description: Unexpected failure. No internals are exposed.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/XRequestId'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Internal Server Error
+            status: 500
+            instance: /health
+            requestId: 3b1f6c1e-2a4d-4f7e-9c51-0d7f5c2e8a10
